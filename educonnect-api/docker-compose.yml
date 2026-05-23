@@ -1,0 +1,98 @@
+# ─────────────────────────────────────────────────────────────────
+# EduConnect API - Docker Compose
+#
+# Dùng cho local development. Bao gồm:
+# - mysql: MySQL 8.0 database
+# - app:   Spring Boot application
+#
+# Cách chạy:
+#   docker compose up --build
+#
+# Sau đó truy cập: http://localhost:8080/swagger-ui.html
+#
+# Biến môi trường có thể override qua file .env:
+#   cp .env.example .env → chỉnh sửa → docker compose up
+# ─────────────────────────────────────────────────────────────────
+
+services:
+
+  # ───────────────────────── MySQL ──────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: educonnect-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-educonnect_db}
+      MYSQL_USER: ${DB_USERNAME:-educonnect}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-educonnect}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      # Encoding để hỗ trợ tiếng Việt
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+
+    ports:
+      - "${DB_PORT:-3306}:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    # Health check - đảm bảo MySQL sẵn sàng trước khi app khởi động
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${DB_USERNAME:-educonnect}", "-p${DB_PASSWORD:-educonnect}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ───────────────────────── Spring Boot App ──────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: educonnect-api
+    restart: unless-stopped
+
+    depends_on:
+      mysql:
+        condition: service_healthy   # Chờ MySQL ready mới start app
+
+    environment:
+      # Database - trỏ về service 'mysql' bên trên
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-educonnect_db}
+      DB_USERNAME: ${DB_USERNAME:-educonnect}
+      DB_PASSWORD: ${DB_PASSWORD:-educonnect}
+
+      # JWT - THAY ĐỔI khi deploy production!
+      JWT_SECRET: ${JWT_SECRET:-VGhpcy1pcy1hLWRlbW8tc2VjcmV0LWtleS1mb3ItZWR1Y29ubmVjdC1hcGktMzItdGVzdA==}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+
+      # JPA
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
+      JPA_SHOW_SQL: ${JPA_SHOW_SQL:-false}
+
+      # App
+      SERVER_PORT: 8080
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+    # Health check cho app
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/v3/api-docs > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s   # Spring Boot cần ~30-60s để khởi động
+
+# ─────────────────────────────────────────────────────────────────
+# Volumes
+# mysql_data: lưu trữ dữ liệu MySQL, persist sau khi restart container
+# Xóa data: docker compose down -v
+# ─────────────────────────────────────────────────────────────────
+volumes:
+  mysql_data:
+    driver: local

@@ -1,0 +1,84 @@
+spring:
+  application:
+    name: educonnect-api
+
+  # ─────────────────────────────────────────────────────────────────
+  # Database Configuration
+  # Biến môi trường: DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
+  # Default: kết nối localhost MySQL (cho chạy Maven local)
+  # Docker Compose: tự động set từ environment section trong docker-compose.yml
+  # AWS RDS: truyền qua docker run -e DB_HOST=<RDS_ENDPOINT> ...
+  # ─────────────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:educonnect_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+    username: ${DB_USERNAME:educonnect}
+    password: ${DB_PASSWORD:educonnect}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # Connection pool settings - tối ưu cho AWS t2.micro (1 vCPU, 1GB RAM)
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      # dev: update (tự động tạo/sửa schema)
+      # prod: validate (không tự sửa schema - an toàn hơn)
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    open-in-view: false
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: NON_NULL  # Không serialize field null vào JSON
+
+# ─────────────────────────────────────────────────────────────────
+# Server Configuration
+# ─────────────────────────────────────────────────────────────────
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: on-param  # Không lộ stack trace trong response mặc định
+    include-binding-errors: on-param
+
+# ─────────────────────────────────────────────────────────────────
+# JWT Configuration
+# JWT_SECRET: Base64 encoded string, tối thiểu 256-bit (32 bytes)
+# Tạo secret: echo -n "your-random-secret-at-least-32-chars" | base64
+# QUAN TRỌNG: Đổi secret khi deploy production, KHÔNG commit secret thật vào git
+# ─────────────────────────────────────────────────────────────────
+app:
+  jwt:
+    secret: ${JWT_SECRET:VGhpcy1pcy1hLWRlbW8tc2VjcmV0LWtleS1mb3ItZWR1Y29ubmVjdC1hcGktMzItdGVzdA==}
+    expiration-ms: ${JWT_EXPIRATION:86400000}   # 24 giờ (milliseconds)
+
+# ─────────────────────────────────────────────────────────────────
+# Swagger / OpenAPI Configuration
+# ─────────────────────────────────────────────────────────────────
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    display-request-duration: true
+    operations-sorter: alpha   # Sắp xếp endpoints theo alphabet
+    tags-sorter: alpha
+    try-it-out-enabled: true   # Bật Try it out mặc định
+  api-docs:
+    path: /v3/api-docs
+
+# ─────────────────────────────────────────────────────────────────
+# Logging Configuration
+# ─────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.example.educonnect: ${LOG_LEVEL:INFO}
+    org.springframework.security: WARN
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:WARN}
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────────
+# EduConnect API - .gitignore
+# ─────────────────────────────────────────────────────────────────
+
+# ─── Maven Build Output ────────────────────────────────────────────
+target/
+*.jar
+*.war
+*.ear
+
+# ─── IDE / Editor ──────────────────────────────────────────────────
+.idea/
+*.iml
+*.iws
+.vscode/
+.eclipse/
+*.sts4-cache/
+.project
+.classpath
+.settings/
+
+# ─── Environment & Secrets ─────────────────────────────────────────
+# QUAN TRỌNG: Không commit file .env chứa credentials thật!
+.env
+.env.example
+.env.local
+.env.production
+.env.staging
+*.pem      # AWS key pairs
+*.p12      # Certificates
+*.jks      # Java keystores
+
+# ─── Docker ────────────────────────────────────────────────────────
+# Không cần ignore docker-compose.yml (file gốc không chứa secret)
+# Ignore file override có thể chứa secret
+docker-compose.override.yml
+
+# ─── macOS ─────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ─── Windows ───────────────────────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ─── Linux ─────────────────────────────────────────────────────────
+*~
+
+# ─── Logs ──────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── Spring Boot DevTools ─────────────────────────────────────────
+*.tmp

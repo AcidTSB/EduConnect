@@ -1,0 +1,7 @@
+# Track only the two application folders from the repo root.
+/*
+!/.gitignore
+!/educonnect-api/
+!/educonnect-api/**
+!/educonnect-web/
+!/educonnect-web/**

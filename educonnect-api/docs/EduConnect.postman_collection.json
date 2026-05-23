@@ -1,0 +1,362 @@
+{
+  "info": {
+    "name": "EduConnect API",
+    "description": "Collection test API cho dự án EduConnect - Hệ thống quản lý cơ hội học tập cho sinh viên.\n\n## Setup\n1. Import collection này vào Postman\n2. Set Collection Variable:\n   - `base_url` = `http://localhost:8080` (hoặc EC2 public IP)\n3. Chạy `Register` → `Login` → Copy token vào variable `token`\n\n## Flow demo:\n1. Register accounts (Student + Provider)\n2. Login → get token\n3. Create opportunities (Provider)\n4. Browse opportunities (Public)\n5. Create student profile (Student)\n6. Bookmark + Apply (Student)\n7. View applications (Provider)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8080", "type": "string"},
+    {"key": "token", "value": "", "type": "string", "description": "JWT token - paste sau khi login"},
+    {"key": "student_token", "value": "", "type": "string"},
+    {"key": "provider_token", "value": "", "type": "string"},
+    {"key": "opportunity_id", "value": "1", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "01. Authentication",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{base_url}}/api/v1/auth/register", "host": ["{{base_url}}"], "path": ["api","v1","auth","register"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@edu.local\",\n  \"password\": \"password123\",\n  \"role\": \"STUDENT\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Provider",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{base_url}}/api/v1/auth/register", "host": ["{{base_url}}"], "path": ["api","v1","auth","register"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"provider@edu.local\",\n  \"password\": \"password123\",\n  \"role\": \"PROVIDER\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var response = pm.response.json();",
+                  "if (response.success && response.data) {",
+                  "  pm.collectionVariables.set('student_token', response.data.token);",
+                  "  pm.collectionVariables.set('token', response.data.token);",
+                  "  console.log('Student token saved!');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api","v1","auth","login"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@edu.local\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Provider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var response = pm.response.json();",
+                  "if (response.success && response.data) {",
+                  "  pm.collectionVariables.set('provider_token', response.data.token);",
+                  "  console.log('Provider token saved!');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api","v1","auth","login"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"provider@edu.local\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Student Profile",
+      "item": [
+        {
+          "name": "Create My Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{student_token}}"}
+            ],
+            "url": {"raw": "{{base_url}}/api/v1/students/me", "host": ["{{base_url}}"], "path": ["api","v1","students","me"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyen Van An\",\n  \"university\": \"HCMUT - Đại học Bách Khoa TP.HCM\",\n  \"major\": \"Computer Science\",\n  \"graduationYear\": 2025,\n  \"gpa\": 3.65,\n  \"skills\": [\"Java\", \"Spring Boot\", \"MySQL\", \"Docker\"],\n  \"bio\": \"Sinh viên năm 4, đam mê backend development và cloud computing.\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/v1/students/me", "host": ["{{base_url}}"], "path": ["api","v1","students","me"]}
+          },
+          "response": []
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{student_token}}"}
+            ],
+            "url": {"raw": "{{base_url}}/api/v1/students/me", "host": ["{{base_url}}"], "path": ["api","v1","students","me"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyen Van An\",\n  \"university\": \"HCMUT\",\n  \"major\": \"Computer Science\",\n  \"graduationYear\": 2025,\n  \"gpa\": 3.80,\n  \"skills\": [\"Java\", \"Spring Boot\", \"MySQL\", \"Docker\", \"AWS\"],\n  \"bio\": \"Updated bio: Junior Backend Developer với kinh nghiệm Spring Boot và AWS.\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Learning Opportunities",
+      "item": [
+        {
+          "name": "Get All Opportunities [Public]",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{base_url}}/api/v1/opportunities", "host": ["{{base_url}}"], "path": ["api","v1","opportunities"]}
+          },
+          "response": []
+        },
+        {
+          "name": "Search by Keyword",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/opportunities?keyword=ai",
+              "host": ["{{base_url}}"],
+              "path": ["api","v1","opportunities"],
+              "query": [{"key": "keyword", "value": "ai"}]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Filter by Type (SCHOLARSHIP)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/opportunities?type=SCHOLARSHIP",
+              "host": ["{{base_url}}"],
+              "path": ["api","v1","opportunities"],
+              "query": [{"key": "type", "value": "SCHOLARSHIP"}]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Filter by Major + Deadline",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/opportunities?major=Computer Science&deadlineBefore=2025-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["api","v1","opportunities"],
+              "query": [
+                {"key": "major", "value": "Computer Science"},
+                {"key": "deadlineBefore", "value": "2025-12-31"}
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Opportunity by ID [Public]",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}", "host": ["{{base_url}}"], "path": ["api","v1","opportunities","{{opportunity_id}}"]}
+          },
+          "response": []
+        },
+        {
+          "name": "Create Opportunity [Provider]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var response = pm.response.json();",
+                  "if (response.success && response.data) {",
+                  "  pm.collectionVariables.set('opportunity_id', response.data.id);",
+                  "  console.log('Opportunity ID saved: ' + response.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{provider_token}}"}
+            ],
+            "url": {"raw": "{{base_url}}/api/v1/opportunities", "host": ["{{base_url}}"], "path": ["api","v1","opportunities"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Backend Engineer Internship - Summer 2025\",\n  \"description\": \"Thực tập kỹ thuật backend 3 tháng tại công ty startup FinTech. Stack: Java, Spring Boot, PostgreSQL, Kafka.\",\n  \"type\": \"RESEARCH_INTERNSHIP\",\n  \"providerName\": \"FinTech Startup Vietnam\",\n  \"location\": \"Ho Chi Minh City\",\n  \"online\": false,\n  \"majorRequired\": \"Computer Science\",\n  \"requiredSkills\": [\"Java\", \"Spring Boot\", \"SQL\"],\n  \"deadline\": \"2025-09-30\",\n  \"applicationUrl\": \"https://fintech.vn/internship/apply\",\n  \"status\": \"PUBLISHED\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Opportunity [Provider/Admin]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{provider_token}}"}
+            ],
+            "url": {"raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}", "host": ["{{base_url}}"], "path": ["api","v1","opportunities","{{opportunity_id}}"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Backend Engineer Internship - Summer 2025 [Updated]\",\n  \"description\": \"Updated: Thực tập kỹ thuật backend 3 tháng. Có thể làm remote 2 ngày/tuần.\",\n  \"type\": \"RESEARCH_INTERNSHIP\",\n  \"providerName\": \"FinTech Startup Vietnam\",\n  \"location\": \"Ho Chi Minh City\",\n  \"online\": false,\n  \"majorRequired\": \"Computer Science\",\n  \"requiredSkills\": [\"Java\", \"Spring Boot\", \"SQL\", \"Docker\"],\n  \"deadline\": \"2025-10-15\",\n  \"applicationUrl\": \"https://fintech.vn/internship/apply\",\n  \"status\": \"PUBLISHED\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete (Hide) Opportunity [Provider/Admin]",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{provider_token}}"}],
+            "url": {"raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}", "host": ["{{base_url}}"], "path": ["api","v1","opportunities","{{opportunity_id}}"]}
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Bookmarks",
+      "item": [
+        {
+          "name": "Add Bookmark [Student]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}/bookmark", "host": ["{{base_url}}"], "path": ["api","v1","opportunities","{{opportunity_id}}","bookmark"]}
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Bookmarks [Student]",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/v1/bookmarks/me", "host": ["{{base_url}}"], "path": ["api","v1","bookmarks","me"]}
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Bookmark [Student]",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}/bookmark", "host": ["{{base_url}}"], "path": ["api","v1","opportunities","{{opportunity_id}}","bookmark"]}
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Applications",
+      "item": [
+        {
+          "name": "Apply to Opportunity [Student]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}/apply", "host": ["{{base_url}}"], "path": ["api","v1","opportunities","{{opportunity_id}}","apply"]}
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Applications [Student]",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{student_token}}"}],
+            "url": {"raw": "{{base_url}}/api/v1/applications/me", "host": ["{{base_url}}"], "path": ["api","v1","applications","me"]}
+          },
+          "response": []
+        },
+        {
+          "name": "Get Applications by Opportunity [Provider]",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{provider_token}}"}],
+            "url": {"raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}/applications", "host": ["{{base_url}}"], "path": ["api","v1","opportunities","{{opportunity_id}}","applications"]}
+          },
+          "response": []
+        },
+        {
+          "name": "Update Application Status - REVIEWED [Provider]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{provider_token}}"}
+            ],
+            "url": {"raw": "{{base_url}}/api/v1/applications/1/status", "host": ["{{base_url}}"], "path": ["api","v1","applications","1","status"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REVIEWED\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Application Status - ACCEPTED [Provider]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{provider_token}}"}
+            ],
+            "url": {"raw": "{{base_url}}/api/v1/applications/1/status", "host": ["{{base_url}}"], "path": ["api","v1","applications","1","status"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
