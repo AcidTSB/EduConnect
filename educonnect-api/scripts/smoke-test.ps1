@@ -185,14 +185,25 @@ Track ([pscustomobject]@{
 
 $failures = @($studentResults | Where-Object { -not $_.Ok })
 Write-Host ''
-Write-Host ('Failures: {0}' -f $failures.Count)
-if ($failures.Count -gt 0) {
+Write-Host '=== Smoke Test Summary ==='
+
+if ($failures.Count -eq 0) {
+    Write-Host 'Student flow: PASS'
+    Write-Host 'Provider flow: PASS'
+    Write-Host 'Admin flow: PASS'
+    Write-Host 'Authorization checks: PASS'
+    Write-Host 'Failures: 0'
+
+    Write-Host ''
+    Write-Host '--- Additional Details ---'
+    Write-Host ('Student: {0}' -f $StudentEmail)
+    Write-Host ('Provider opportunity: {0}' -f $providerOpportunityId)
+    Write-Host ('Application: {0}' -f $applicationId)
+    Write-Host ('Admin counts: users={0}, opportunities={1}, applications={2}' -f @($adminUsers.Data).Count, @($adminOpps.Data).Count, @($adminApps.Data).Count)
+    exit 0
+} else {
+    Write-Host 'Failures detected in flows!'
+    Write-Host ('Failures: {0}' -f $failures.Count)
     $failures | Select-Object Name, Status | Format-Table -AutoSize | Out-String | Write-Host
     exit 1
 }
-
-Write-Host 'All smoke checks passed.'
-Write-Host ('Student: {0}' -f $StudentEmail)
-Write-Host ('Provider opportunity: {0}' -f $providerOpportunityId)
-Write-Host ('Application: {0}' -f $applicationId)
-Write-Host ('Admin counts: users={0}, opportunities={1}, applications={2}' -f @($adminUsers.Data).Count, @($adminOpps.Data).Count, @($adminApps.Data).Count)

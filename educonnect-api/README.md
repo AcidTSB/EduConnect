@@ -1,8 +1,8 @@
 # EduConnect API
 
-> RESTful API giúp sinh viên quản lý hồ sơ học tập, tìm kiếm cơ hội sau đại học và đăng ký các cơ hội như học bổng, khóa học, chương trình trao đổi hoặc thực tập nghiên cứu.
+> Backend Spring Boot của đồ án **Triển khai hệ thống EduConnect trên Cloud sử dụng AWS EC2, Amazon RDS và Docker**.
 
-EduConnect API được xây dựng như một đồ án backend/portfolio dành cho vị trí **Junior Java Backend Developer**. Dự án tập trung vào kiến trúc rõ ràng, API dễ demo, có JWT Security, JPA/Hibernate, Docker và hướng triển khai lên AWS Free Tier.
+Phần backend này cung cấp REST API cho frontend React/Vite, hỗ trợ JWT Security, JPA/Hibernate, Swagger/OpenAPI, Docker và triển khai lên EC2 + RDS.
 
 ---
 
@@ -84,7 +84,7 @@ Repository  -> Spring Data JPA
 MySQL / Amazon RDS
 ```
 
-Project không cố tình làm microservices ngay từ đầu để tránh over-engineering. Tuy nhiên, code được tách layer rõ ràng để sau này có thể tách module như Auth Service, Opportunity Service hoặc Application Service.
+Project hiện vẫn đi theo kiến trúc layered/monolith để tránh over-engineering. Khi hệ thống lớn hơn, có thể mở rộng lên microservices trong tương lai.
 
 ---
 
@@ -192,7 +192,7 @@ Cần có MySQL đang chạy và biến môi trường phù hợp.
 mvn spring-boot:run
 ```
 
-Biến môi trường mẫu nằm trong file `.env.example`.
+Các biến môi trường cần thiết đã được mô tả trong phần chạy local và Docker Compose; nếu cần, bạn có thể tự tạo file `.env` riêng theo các giá trị đó.
 
 ---
 
@@ -208,7 +208,7 @@ Tóm tắt:
 6. Chạy container với biến môi trường trỏ về RDS.
 7. Test Swagger bằng public IP của EC2.
 
-Guide chi tiết: [`docs/AWS_FREE_TIER_DEPLOY.md`](docs/AWS_FREE_TIER_DEPLOY.md)
+Guide chi tiết: [`../docs/CLOUD_DEPLOYMENT_GUIDE.md`](../docs/CLOUD_DEPLOYMENT_GUIDE.md)
 
 ---
 
@@ -251,7 +251,7 @@ Chạy lại đúng 3 lệnh này trước demo:
 
 ```powershell
 docker compose up --build
-.\scripts\smoke-test.ps1 -BaseUrl "http://localhost:8080"
+.\scripts\smoke-test.ps1 -BaseUrl "http://localhost:8080/api/v1"
 npm run dev
 ```
 
@@ -285,7 +285,7 @@ Lần chạy trên database sạch đã hoàn tất với kết quả `Failures:
 - Thêm upload CV cho student.
 - Thêm dashboard thống kê cho provider/admin.
 - Thêm email notification khi application đổi trạng thái.
-- Tách service nếu muốn mở rộng theo hướng microservices.
+- Có thể mở rộng lên microservices trong tương lai nếu hệ thống lớn hơn.
 - Thêm Flyway/Liquibase migration thay cho `ddl-auto=update`.
 - Viết unit test và integration test bằng Testcontainers.
 
@@ -305,7 +305,7 @@ git commit -m "docs add readme and aws deployment guide"
 
 ---
 
-## 15. Ghi chú portfolio
+## 16. Ghi chú portfolio
 
 Dự án này thể hiện các kỹ năng backend cốt lõi:
 
