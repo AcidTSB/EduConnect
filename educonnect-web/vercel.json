@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/v1/:path*",
+      "destination": "http://175.41.163.227:8081/api/v1/:path*"
+    },
+    {
+      "source": "/((?!api/v1|assets|static|favicon.ico|manifest.json).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
