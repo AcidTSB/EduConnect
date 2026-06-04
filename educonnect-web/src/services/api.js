@@ -20,10 +20,16 @@ export function setUnauthorizedHandler(handler) {
 }
 
 api.interceptors.request.use((config) => {
+  const url = config.url || '';
+  const isPublicAuthEndpoint =
+    url.includes('/auth/login') || url.includes('/auth/register');
+
   const token = getStoredAccessToken();
-  if (token) {
+
+  if (token && !isPublicAuthEndpoint) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
   return config;
 });
 
